@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, Milaa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-soft: #111111;
+            --text-primary: #faf9f7;
+            --text-soft: #a8a5a0;
+            --accent-warm: #e8ddd4;
+            --accent-glow: rgba(232, 221, 212, 0.08);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 300;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent-warm);
+            border-radius: 50%;
+            opacity: 0;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) scale(1);
+            }
+        }
+
+        /* Progress Counter */
+        .counter {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            color: var(--text-soft);
+            letter-spacing: 0.15em;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .counter.visible {
+            opacity: 1;
+        }
+
+        .counter span {
+            color: var(--accent-warm);
+            font-weight: 400;
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-soft);
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            z-index: 100;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        .scroll-indicator.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, var(--text-soft), transparent);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Intro Section */
+        .intro {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 30px;
+            position: relative;
+            background: var(--bg-deep);
+        }
+
+        .intro-content {
+            max-width: 500px;
+        }
+
+        .intro-greeting {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            font-style: italic;
+            color: var(--accent-warm);
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeUp 1.2s ease forwards 0.3s;
+        }
+
+        .intro-message {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-weight: 300;
+            line-height: 2;
+            color: var(--text-soft);
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: fadeUp 1.2s ease forwards 0.6s;
+        }
+
+        .intro-button {
+            background: transparent;
+            border: 1px solid var(--accent-warm);
+            color: var(--accent-warm);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            padding: 18px 50px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+            animation: fadeUp 1.2s ease forwards 0.9s;
+        }
+
+        .intro-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-warm);
+            transition: left 0.4s ease;
+            z-index: 0;
+        }
+
+        .intro-button:hover::before {
+            left: 0;
+        }
+
+        .intro-button:hover {
+            color: var(--bg-deep);
+        }
+
+        .intro-button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .intro.hidden {
+            display: none;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 60px 20px;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--text-soft);
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: fadeUp 1.5s ease forwards 0.5s;
+        }
+
+        .hero-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3.5rem, 12vw, 8rem);
+            font-weight: 300;
+            font-style: italic;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeUp 1.5s ease forwards 0.8s;
+        }
+
+        .hero-tagline {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: 300;
+            color: var(--text-soft);
+            max-width: 500px;
+            opacity: 0;
+            animation: fadeUp 1.5s ease forwards 1.1s;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Reasons Container */
+        .reasons-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 100px 40px 200px;
+        }
+
+        .reason {
+            padding: 80px 0;
+            border-bottom: 1px solid rgba(168, 165, 160, 0.1);
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .reason.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reason:last-child {
+            border-bottom: none;
+        }
+
+        .reason-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            color: var(--accent-warm);
+            letter-spacing: 0.3em;
+            margin-bottom: 20px;
+            opacity: 0.7;
+        }
+
+        .reason-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        /* Closing Section */
+        .closing {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 40px;
+            position: relative;
+        }
+
+        .closing::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .closing-message {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.3rem, 3.5vw, 2rem);
+            font-weight: 300;
+            font-style: italic;
+            line-height: 2;
+            color: var(--text-primary);
+            max-width: 600px;
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1.2s ease;
+        }
+
+        .closing-message.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .closing-signature {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            color: var(--text-soft);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.2s ease 0.4s;
+        }
+
+        .closing-signature.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .signature-name {
+            font-size: 2.5rem;
+            font-style: italic;
+            color: var(--accent-warm);
+            margin-top: 15px;
+            display: block;
+        }
+
+        .year {
+            display: block;
+            margin-top: 40px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.5em;
+            color: var(--text-soft);
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .counter {
+                top: 20px;
+                right: 20px;
+                font-size: 0.85rem;
+            }
+
+            .reasons-container {
+                padding: 60px 25px 150px;
+            }
+
+            .reason {
+                padding: 50px 0;
+            }
+
+            .closing {
+                padding: 80px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Progress Counter -->
+    <div class="counter" id="counter">
+        <span id="current">0</span> of <span>100</span>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator" id="scrollIndicator">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+
+    <!-- Intro Section -->
+    <section class="intro" id="intro">
+        <div class="intro-content">
+            <p class="intro-greeting">Hey you,</p>
+            <p class="intro-message">
+                I made something for you.<br><br>
+                I know you're in India right now, and this is all I can do from here.<br>
+                It's small, I know. But it's real.<br><br>
+                So here it is...
+            </p>
+            <button class="intro-button" id="startButton">
+                <span>Open</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <p class="hero-subtitle">One Hundred Reasons</p>
+        <h1 class="hero-name">Milaa</h1>
+        <p class="hero-tagline">why you are the most beautiful thing that ever happened to me</p>
+    </section>
+
+    <!-- Reasons -->
+    <section class="reasons-container" id="reasonsContainer">
+        <div class="reason" data-index="1">
+            <div class="reason-number">001</div>
+            <p class="reason-text">The way your voice softens when you're tired, like the world finally gets to see the version of you that's just... you.</p>
+        </div>
+        <div class="reason" data-index="2">
+            <div class="reason-number">002</div>
+            <p class="reason-text">How you remember the smallest details I mention once and forget, then bring them up months later like they mattered. Because to you, they did.</p>
+        </div>
+        <div class="reason" data-index="3">
+            <div class="reason-number">003</div>
+            <p class="reason-text">The little pause you take before you laugh, like your joy needs a moment to gather itself before it spills out.</p>
+        </div>
+        <div class="reason" data-index="4">
+            <div class="reason-number">004</div>
+            <p class="reason-text">You make silence feel like a conversation. I never knew comfort could exist without words until you.</p>
+        </div>
+        <div class="reason" data-index="5">
+            <div class="reason-number">005</div>
+            <p class="reason-text">The way you fight for people you love, quietly, fiercely, without asking for credit.</p>
+        </div>
+        <div class="reason" data-index="6">
+            <div class="reason-number">006</div>
+            <p class="reason-text">How you somehow make my worst days feel survivable just by existing in them with me.</p>
+        </div>
+        <div class="reason" data-index="7">
+            <div class="reason-number">007</div>
+            <p class="reason-text">Your stubbornness. Yes, even that. Because it means you don't give up on things, on people, on us.</p>
+        </div>
+        <div class="reason" data-index="8">
+            <div class="reason-number">008</div>
+            <p class="reason-text">The way you look at me when you think I'm not paying attention. I always am.</p>
+        </div>
+        <div class="reason" data-index="9">
+            <div class="reason-number">009</div>
+            <p class="reason-text">How your anger is never cruel. Even when you're upset, you still protect the people you're upset with.</p>
+        </div>
+        <div class="reason" data-index="10">
+            <div class="reason-number">010</div>
+            <p class="reason-text">You taught me that love isn't just a feeling. It's choosing someone over and over again, even on the hard days.</p>
+        </div>
+        <div class="reason" data-index="11">
+            <div class="reason-number">011</div>
+            <p class="reason-text">The random messages you send me when something reminds you of me. I save every single one.</p>
+        </div>
+        <div class="reason" data-index="12">
+            <div class="reason-number">012</div>
+            <p class="reason-text">How you never let me get away with being less than I'm capable of. You see me better than I see myself.</p>
+        </div>
+        <div class="reason" data-index="13">
+            <div class="reason-number">013</div>
+            <p class="reason-text">The warmth in your voice when you say my name, like it's something precious, something worth saying carefully.</p>
+        </div>
+        <div class="reason" data-index="14">
+            <div class="reason-number">014</div>
+            <p class="reason-text">You laugh at my jokes even when they're terrible. Especially when they're terrible.</p>
+        </div>
+        <div class="reason" data-index="15">
+            <div class="reason-number">015</div>
+            <p class="reason-text">How you get excited about small things, a song, a sunset, a good meal, and suddenly I'm seeing the world through your wonder.</p>
+        </div>
+        <div class="reason" data-index="16">
+            <div class="reason-number">016</div>
+            <p class="reason-text">The way you overthink because you care too much, not too little. I'd take your overthinking over anyone else's indifference.</p>
+        </div>
+        <div class="reason" data-index="17">
+            <div class="reason-number">017</div>
+            <p class="reason-text">You never make me feel stupid for the things I don't know. You just help me learn.</p>
+        </div>
+        <div class="reason" data-index="18">
+            <div class="reason-number">018</div>
+            <p class="reason-text">The way you check on me even when you're the one going through something. Your heart has no limits.</p>
+        </div>
+        <div class="reason" data-index="19">
+            <div class="reason-number">019</div>
+            <p class="reason-text">How you can turn nothing into an adventure. Boredom doesn't exist when you're around.</p>
+        </div>
+        <div class="reason" data-index="20">
+            <div class="reason-number">020</div>
+            <p class="reason-text">You apologize when you're wrong, genuinely, without excuses. That's rarer than you think.</p>
+        </div>
+        <div class="reason" data-index="21">
+            <div class="reason-number">021</div>
+            <p class="reason-text">The way you defend me to others, even when I'm not there to hear it. I always find out. And it always wrecks me in the best way.</p>
+        </div>
+        <div class="reason" data-index="22">
+            <div class="reason-number">022</div>
+            <p class="reason-text">How your presence feels like coming home after the longest day.</p>
+        </div>
+        <div class="reason" data-index="23">
+            <div class="reason-number">023</div>
+            <p class="reason-text">You challenge me. You don't just accept everything I say. You push back, you question, you make me grow.</p>
+        </div>
+        <div class="reason" data-index="24">
+            <div class="reason-number">024</div>
+            <p class="reason-text">The way you get shy about compliments but light up anyway, like you're fighting a smile you can't win against.</p>
+        </div>
+        <div class="reason" data-index="25">
+            <div class="reason-number">025</div>
+            <p class="reason-text">How you make effort feel effortless. Loving you is the easiest hard thing I've ever done.</p>
+        </div>
+        <div class="reason" data-index="26">
+            <div class="reason-number">026</div>
+            <p class="reason-text">You carry so much, and you rarely complain. But I see it. I see you. And I'm proud of you.</p>
+        </div>
+        <div class="reason" data-index="27">
+            <div class="reason-number">027</div>
+            <p class="reason-text">The late-night conversations that start with "one more thing" and end three hours later.</p>
+        </div>
+        <div class="reason" data-index="28">
+            <div class="reason-number">028</div>
+            <p class="reason-text">How you trust me with the parts of you that you don't show anyone else. That trust is everything.</p>
+        </div>
+        <div class="reason" data-index="29">
+            <div class="reason-number">029</div>
+            <p class="reason-text">The way you care about doing things right, not for praise, but because integrity matters to you.</p>
+        </div>
+        <div class="reason" data-index="30">
+            <div class="reason-number">030</div>
+            <p class="reason-text">You make me want to be someone worth loving. Not because I wasn't before, but because you make me believe I could be more.</p>
+        </div>
+        <div class="reason" data-index="31">
+            <div class="reason-number">031</div>
+            <p class="reason-text">How you call me out on my nonsense but never make me feel small for it.</p>
+        </div>
+        <div class="reason" data-index="32">
+            <div class="reason-number">032</div>
+            <p class="reason-text">The way you give people second chances, not because you're naive, but because you believe in people's capacity to change.</p>
+        </div>
+        <div class="reason" data-index="33">
+            <div class="reason-number">033</div>
+            <p class="reason-text">Your laughter. That specific one. The uncontrolled, unexpected kind that escapes before you can stop it.</p>
+        </div>
+        <div class="reason" data-index="34">
+            <div class="reason-number">034</div>
+            <p class="reason-text">How seriously you take the things I care about, even when you don't fully understand them.</p>
+        </div>
+        <div class="reason" data-index="35">
+            <div class="reason-number">035</div>
+            <p class="reason-text">You never try to fix me. You just sit with me in the mess until I'm ready to clean it up.</p>
+        </div>
+        <div class="reason" data-index="36">
+            <div class="reason-number">036</div>
+            <p class="reason-text">The way you talk about your dreams, with that fire in your eyes that makes me want to help you build every single one.</p>
+        </div>
+        <div class="reason" data-index="37">
+            <div class="reason-number">037</div>
+            <p class="reason-text">How you somehow always know what I need before I do. It's like you're paying attention to a version of me I haven't met yet.</p>
+        </div>
+        <div class="reason" data-index="38">
+            <div class="reason-number">038</div>
+            <p class="reason-text">You don't keep score. You love without conditions, without tallying who did what.</p>
+        </div>
+        <div class="reason" data-index="39">
+            <div class="reason-number">039</div>
+            <p class="reason-text">The way you handle hard things with grace, not because it's easy, but because you refuse to let difficulty make you bitter.</p>
+        </div>
+        <div class="reason" data-index="40">
+            <div class="reason-number">040</div>
+            <p class="reason-text">How you've become my first thought in the morning and my last thought at night. And every thought in between.</p>
+        </div>
+        <div class="reason" data-index="41">
+            <div class="reason-number">041</div>
+            <p class="reason-text">You stay. Through the arguments, through the silence, through the uncertainty. You stay. And that means everything.</p>
+        </div>
+        <div class="reason" data-index="42">
+            <div class="reason-number">042</div>
+            <p class="reason-text">The way you get protective over the people you love. It's subtle, but it's fierce.</p>
+        </div>
+        <div class="reason" data-index="43">
+            <div class="reason-number">043</div>
+            <p class="reason-text">How you never let me isolate when things get hard. You show up, even when I push.</p>
+        </div>
+        <div class="reason" data-index="44">
+            <div class="reason-number">044</div>
+            <p class="reason-text">Your honesty. Even when it's uncomfortable. Especially then.</p>
+        </div>
+        <div class="reason" data-index="45">
+            <div class="reason-number">045</div>
+            <p class="reason-text">The way you believe in us, with your whole chest, even when I have doubts. Your faith carries me.</p>
+        </div>
+        <div class="reason" data-index="46">
+            <div class="reason-number">046</div>
+            <p class="reason-text">How you remember the things that matter to me and bring them up when I need to hear them most.</p>
+        </div>
+        <div class="reason" data-index="47">
+            <div class="reason-number">047</div>
+            <p class="reason-text">The way you make even ordinary moments feel like something worth remembering.</p>
+        </div>
+        <div class="reason" data-index="48">
+            <div class="reason-number">048</div>
+            <p class="reason-text">You're not afraid to be wrong. You'd rather grow than protect your ego.</p>
+        </div>
+        <div class="reason" data-index="49">
+            <div class="reason-number">049</div>
+            <p class="reason-text">How you listen, not to respond, but to understand. That's rare. That's precious.</p>
+        </div>
+        <div class="reason" data-index="50">
+            <div class="reason-number">050</div>
+            <p class="reason-text">We're halfway through, and I haven't even scratched the surface. That's how deep you go.</p>
+        </div>
+        <div class="reason" data-index="51">
+            <div class="reason-number">051</div>
+            <p class="reason-text">The way you fight, not to win, but to understand. Even in conflict, you're reaching for connection.</p>
+        </div>
+        <div class="reason" data-index="52">
+            <div class="reason-number">052</div>
+            <p class="reason-text">How you see beauty in things most people walk past. You taught me to slow down and notice.</p>
+        </div>
+        <div class="reason" data-index="53">
+            <div class="reason-number">053</div>
+            <p class="reason-text">You make vulnerability feel safe. With you, I don't have to perform strength I don't have.</p>
+        </div>
+        <div class="reason" data-index="54">
+            <div class="reason-number">054</div>
+            <p class="reason-text">The way you say "I'm here" and actually mean it. Those two words from you outweigh paragraphs from anyone else.</p>
+        </div>
+        <div class="reason" data-index="55">
+            <div class="reason-number">055</div>
+            <p class="reason-text">How you handle my moods without taking them personally. You understand me in ways I'm still learning to.</p>
+        </div>
+        <div class="reason" data-index="56">
+            <div class="reason-number">056</div>
+            <p class="reason-text">You never compete with me. You celebrate my wins like they're your own.</p>
+        </div>
+        <div class="reason" data-index="57">
+            <div class="reason-number">057</div>
+            <p class="reason-text">The way you take care of yourself. It reminds me to do the same. You lead by example without trying to.</p>
+        </div>
+        <div class="reason" data-index="58">
+            <div class="reason-number">058</div>
+            <p class="reason-text">How you never use my past against me. With you, I get to be who I'm becoming, not who I was.</p>
+        </div>
+        <div class="reason" data-index="59">
+            <div class="reason-number">059</div>
+            <p class="reason-text">The effort you put into us, the planning, the remembering, the showing up. I see all of it. I'm grateful for all of it.</p>
+        </div>
+        <div class="reason" data-index="60">
+            <div class="reason-number">060</div>
+            <p class="reason-text">You ask how I'm doing and wait for the real answer, not the polite one.</p>
+        </div>
+        <div class="reason" data-index="61">
+            <div class="reason-number">061</div>
+            <p class="reason-text">The way you respect my boundaries without making me feel guilty for having them.</p>
+        </div>
+        <div class="reason" data-index="62">
+            <div class="reason-number">062</div>
+            <p class="reason-text">How you've never tried to change me, only encouraged me to become more myself.</p>
+        </div>
+        <div class="reason" data-index="63">
+            <div class="reason-number">063</div>
+            <p class="reason-text">You're brave in ways you don't give yourself credit for. Just existing as authentically as you do takes courage.</p>
+        </div>
+        <div class="reason" data-index="64">
+            <div class="reason-number">064</div>
+            <p class="reason-text">The way you get quiet when you're processing something big. I've learned to sit in that quiet with you.</p>
+        </div>
+        <div class="reason" data-index="65">
+            <div class="reason-number">065</div>
+            <p class="reason-text">How you've made space in your life for me, even when it wasn't convenient. That choice means more than you know.</p>
+        </div>
+        <div class="reason" data-index="66">
+            <div class="reason-number">066</div>
+            <p class="reason-text">You remember the little things, not because you have to, but because you want to. That's love in its purest form.</p>
+        </div>
+        <div class="reason" data-index="67">
+            <div class="reason-number">067</div>
+            <p class="reason-text">The way you hold space for my ambitions without ever making me feel like they're too big.</p>
+        </div>
+        <div class="reason" data-index="68">
+            <div class="reason-number">068</div>
+            <p class="reason-text">How your faith in people hasn't faded despite everything. That's not naivety. That's strength.</p>
+        </div>
+        <div class="reason" data-index="69">
+            <div class="reason-number">069</div>
+            <p class="reason-text">You never dismiss my feelings, even when they don't make sense. You just hold them with me.</p>
+        </div>
+        <div class="reason" data-index="70">
+            <div class="reason-number">070</div>
+            <p class="reason-text">The way you love your people, openly, protectively, unapologetically. I'm honored to be one of them.</p>
+        </div>
+        <div class="reason" data-index="71">
+            <div class="reason-number">071</div>
+            <p class="reason-text">How you've never made me feel like a burden, even when I felt like one.</p>
+        </div>
+        <div class="reason" data-index="72">
+            <div class="reason-number">072</div>
+            <p class="reason-text">You don't just love me when I'm easy to love. You love me when I'm messy, complicated, and difficult. That's the love that matters.</p>
+        </div>
+        <div class="reason" data-index="73">
+            <div class="reason-number">073</div>
+            <p class="reason-text">The way you've grown, not away from me, but alongside me. We're building something real.</p>
+        </div>
+        <div class="reason" data-index="74">
+            <div class="reason-number">074</div>
+            <p class="reason-text">How you manage to be both soft and strong at the same time. It's not a contradiction. It's you.</p>
+        </div>
+        <div class="reason" data-index="75">
+            <div class="reason-number">075</div>
+            <p class="reason-text">You've shown me that real love isn't perfect. It's patient. It's present. It's persistent.</p>
+        </div>
+        <div class="reason" data-index="76">
+            <div class="reason-number">076</div>
+            <p class="reason-text">The way you handle uncertainty, not with panic, but with presence. You've taught me to breathe through the unknown.</p>
+        </div>
+        <div class="reason" data-index="77">
+            <div class="reason-number">077</div>
+            <p class="reason-text">How you make even the hard conversations feel like we're on the same team.</p>
+        </div>
+        <div class="reason" data-index="78">
+            <div class="reason-number">078</div>
+            <p class="reason-text">You never let me forget my worth when I'm too tired to remember it myself.</p>
+        </div>
+        <div class="reason" data-index="79">
+            <div class="reason-number">079</div>
+            <p class="reason-text">The way you love with intention. Nothing about you is accidental. Every choice, every word, every gesture means something.</p>
+        </div>
+        <div class="reason" data-index="80">
+            <div class="reason-number">080</div>
+            <p class="reason-text">How you keep choosing us, even when life gives you reasons not to. That choice is the greatest gift you give me.</p>
+        </div>
+        <div class="reason" data-index="81">
+            <div class="reason-number">081</div>
+            <p class="reason-text">You've seen the worst of me and didn't run. You just loved harder.</p>
+        </div>
+        <div class="reason" data-index="82">
+            <div class="reason-number">082</div>
+            <p class="reason-text">The way you support my independence without ever making me feel alone.</p>
+        </div>
+        <div class="reason" data-index="83">
+            <div class="reason-number">083</div>
+            <p class="reason-text">How you bring calm into chaos. When everything is falling apart, you're my still point.</p>
+        </div>
+        <div class="reason" data-index="84">
+            <div class="reason-number">084</div>
+            <p class="reason-text">You don't just hear me. You understand me. There's a difference, and you know it.</p>
+        </div>
+        <div class="reason" data-index="85">
+            <div class="reason-number">085</div>
+            <p class="reason-text">The way you've helped me heal things I didn't even know were broken.</p>
+        </div>
+        <div class="reason" data-index="86">
+            <div class="reason-number">086</div>
+            <p class="reason-text">How you've become my safe place in a world that doesn't always feel safe.</p>
+        </div>
+        <div class="reason" data-index="87">
+            <div class="reason-number">087</div>
+            <p class="reason-text">You believe in second chances, for others, and for yourself. That kind of grace is beautiful.</p>
+        </div>
+        <div class="reason" data-index="88">
+            <div class="reason-number">088</div>
+            <p class="reason-text">The way you fight for what matters, even when it's exhausting, even when it would be easier to let go.</p>
+        </div>
+        <div class="reason" data-index="89">
+            <div class="reason-number">089</div>
+            <p class="reason-text">How you've made me realize that love isn't about finding someone perfect. It's about finding someone worth the imperfection.</p>
+        </div>
+        <div class="reason" data-index="90">
+            <div class="reason-number">090</div>
+            <p class="reason-text">You never settle for less than you deserve, and you've taught me to do the same.</p>
+        </div>
+        <div class="reason" data-index="91">
+            <div class="reason-number">091</div>
+            <p class="reason-text">The sound of your voice when you're genuinely happy. It's like music I didn't know I needed until I heard it.</p>
+        </div>
+        <div class="reason" data-index="92">
+            <div class="reason-number">092</div>
+            <p class="reason-text">How you've taught me that being loved isn't something you earn. It's something you accept.</p>
+        </div>
+        <div class="reason" data-index="93">
+            <div class="reason-number">093</div>
+            <p class="reason-text">The way you've never stopped choosing me, even on the days I made it hard to.</p>
+        </div>
+        <div class="reason" data-index="94">
+            <div class="reason-number">094</div>
+            <p class="reason-text">You've redefined what home means to me. It's not a place anymore. It's wherever you are.</p>
+        </div>
+        <div class="reason" data-index="95">
+            <div class="reason-number">095</div>
+            <p class="reason-text">How you've made me believe that I deserve the kind of love I used to think only existed in stories.</p>
+        </div>
+        <div class="reason" data-index="96">
+            <div class="reason-number">096</div>
+            <p class="reason-text">The patience you have with me, with us, with life. You make waiting feel like its own kind of love.</p>
+        </div>
+        <div class="reason" data-index="97">
+            <div class="reason-number">097</div>
+            <p class="reason-text">You've shown me what it looks like to love without losing yourself. You inspire me every day.</p>
+        </div>
+        <div class="reason" data-index="98">
+            <div class="reason-number">098</div>
+            <p class="reason-text">How being with you makes me feel like I can handle anything life throws at me. With you, I'm not scared.</p>
+        </div>
+        <div class="reason" data-index="99">
+            <div class="reason-number">099</div>
+            <p class="reason-text">The way you've turned ordinary days into memories I'll carry forever.</p>
+        </div>
+        <div class="reason" data-index="100">
+            <div class="reason-number">100</div>
+            <p class="reason-text">Because even after all of this, I know there are a thousand more reasons I haven't found words for yet. And I can't wait to discover them with you.</p>
+        </div>
+    </section>
+
+    <!-- Closing Section -->
+    <section class="closing">
+        <p class="closing-message">
+            As the year ends, I want you to know something.<br><br>
+            Through every high and low, every distance and doubt...<br>
+            I still choose you.<br><br>
+            I will always choose you.
+        </p>
+        <div class="closing-signature">
+            Forever yours,
+            <span class="signature-name">Numaan</span>
+        </div>
+    </section>
+
+    <script>
+        // Intro button functionality
+        const intro = document.getElementById('intro');
+        const hero = document.getElementById('hero');
+        const startButton = document.getElementById('startButton');
+
+        // Hide hero initially
+        hero.style.display = 'none';
+        document.querySelector('.reasons-container').style.display = 'none';
+        document.querySelector('.closing').style.display = 'none';
+        document.getElementById('scrollIndicator').style.display = 'none';
+
+        startButton.addEventListener('click', () => {
+            intro.style.opacity = '0';
+            intro.style.transition = 'opacity 0.8s ease';
+            
+            setTimeout(() => {
+                intro.classList.add('hidden');
+                hero.style.display = 'flex';
+                document.querySelector('.reasons-container').style.display = 'block';
+                document.querySelector('.closing').style.display = 'flex';
+                document.getElementById('scrollIndicator').style.display = 'flex';
+                
+                // Trigger hero animations
+                hero.style.opacity = '0';
+                setTimeout(() => {
+                    hero.style.transition = 'opacity 0.8s ease';
+                    hero.style.opacity = '1';
+                }, 50);
+            }, 800);
+        });
+
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Intersection Observer for reasons
+        const reasons = document.querySelectorAll('.reason');
+        const counter = document.getElementById('counter');
+        const currentCount = document.getElementById('current');
+        const scrollIndicator = document.getElementById('scrollIndicator');
+        const closingMessage = document.querySelector('.closing-message');
+        const closingSignature = document.querySelector('.closing-signature');
+
+        let maxVisibleIndex = 0;
+
+        const reasonObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    const index = parseInt(entry.target.dataset.index);
+                    if (index > maxVisibleIndex) {
+                        maxVisibleIndex = index;
+                        currentCount.textContent = index;
+                    }
+                }
+            });
+        }, {
+            threshold: 0.3,
+            rootMargin: '0px 0px -10% 0px'
+        });
+
+        reasons.forEach(reason => reasonObserver.observe(reason));
+
+        // Show counter after scrolling past hero
+        const heroObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    counter.classList.add('visible');
+                    scrollIndicator.classList.add('hidden');
+                } else {
+                    counter.classList.remove('visible');
+                    scrollIndicator.classList.remove('hidden');
+                }
+            });
+        }, {
+            threshold: 0
+        });
+
+        heroObserver.observe(document.querySelector('.hero'));
+
+        // Closing section animation
+        const closingObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    closingMessage.classList.add('visible');
+                    closingSignature.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.3
+        });
+
+        closingObserver.observe(document.querySelector('.closing'));
+    </script>
+</body>
+</html>
